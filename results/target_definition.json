@@ -1,8 +1,22 @@
 {
   "quantile": 0.8,
-  "threshold_celsius": 26.1,
+  "grouping": "Europe/Lisbon calendar month, pooled across both cities",
   "warmup_first_utc": "2016-01-01 08:00:00+00:00",
   "warmup_last_utc": "2017-12-29 17:00:00+00:00",
+  "threshold_celsius_by_month": {
+    "1": 15.5,
+    "2": 16.4,
+    "3": 17.220000000000002,
+    "4": 21.320000000000004,
+    "5": 24.8,
+    "6": 29.8,
+    "7": 31.92,
+    "8": 31.9,
+    "9": 29.2,
+    "10": 26.0,
+    "11": 19.220000000000002,
+    "12": 15.8
+  },
   "pooled_observed_warmup_hours": 10420,
   "warmup_city_counts": {
     "Portimão": 5210,

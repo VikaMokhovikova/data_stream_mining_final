@@ -11,7 +11,7 @@
   "warmup_end_utc": "2017-12-31T23:00:00+00:00",
   "working_hours": "Mon–Fri, 08:00–17:59 Europe/Lisbon",
   "weather_model": "era5",
-  "target": "T2 — pooled 2016-2017 warm-up temperature 80th percentile",
+  "target": "Monthly 80th percentile of pooled 2016–2017 working-hour temperatures",
   "random_seed": 42,
   "seeds": [
     42,
@@ -35,5 +35,5 @@
     "scikit-learn": "1.9.1",
     "river": "0.24.2"
   },
-  "generated_utc": "2026-11-21T11:07:17.431967+00:00"
+  "generated_utc": "2026-11-21T12:11:11.883451+00:00"
 }
