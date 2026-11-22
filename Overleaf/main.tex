@@ -1,0 +1,310 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% COURSE-GUIDE: The class line above is the official IEEE conference mode.
+% COURSE-GUIDE: Do not add geometry, change margins, change columns, or redefine IEEE fonts/spacing.
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+\title{Evaluating UnimNeuron for One-Hour-Ahead High-Temperature Prediction in Portimão and Covilhã}
+\author{\IEEEauthorblockN{Diogo Caldeirinha, Arsenii Prorokov, Vladislav Botnev, Victoriya Mokhovikova, Yan Sidoryk}
+\IEEEauthorblockA{\textit{NOVA Information Management School (NOVA IMS)}\\
+Universidade NOVA de Lisboa, Lisbon, Portugal}}
+\maketitle
+\begin{abstract}
+We evaluate two UnimNeuron classifiers for predicting whether the next working hour will reach a seasonal temperature threshold. We replay ten years of hourly Open-Meteo ERA5 data for Portimão and Covilhã. Two years establish twelve calendar-month thresholds, preprocessing parameters and initial models. Over the following eight years, each learner predicts before receiving the observed temperature. We compare five-rule UnimPA and UnimSafe with five incremental classifiers across ten seeds, evaluate temperature persistence, and select alternative rule budgets on a chronological validation year. With four lagged inputs, five-rule UnimPA achieved macro-F1 of 0.894 in Portimão and 0.893 in Covilhã, ahead of all learned comparators. Adding seven features reduced UnimPA macro-F1 in both cities, although logistic regression improved in both. Temperature persistence scored 0.916 and 0.923, respectively. Five-rule UnimSafe missed all 1,459 events in Covilhã. These results support compact predictive models but also show how a strong reference and rare-event recall change the interpretation of their performance.
+\end{abstract}
+\begin{IEEEkeywords}
+data stream mining, evolving neuro-fuzzy systems, UnimNeuron, prequential evaluation, hourly temperature prediction
+\end{IEEEkeywords}
+
+\section{Introduction}
+An outdoor-work scheduler making a decision at the start of an hour knows the recent weather and the time of day. Can those observations predict an unusually warm hour? In winter, a temperature that is high for the month can be mild in absolute terms. We use the term \emph{event} for a temperature exceedance relative to the month. Worker exposure, exertion and health outcomes are outside the data.
+
+Our research question is: \emph{How does UnimNeuron compare with established online classifiers in predictive performance, computational efficiency and model structure for one-hour-ahead high-temperature prediction on ten years of Open-Meteo weather from Portimão and Covilhã?} The hypothesis was that a small fuzzy rule base could give competitive predictions, that simpler classifiers might process observations faster, and that performance could vary with city and season. The proposal specified no numerical equivalence margin. We therefore report observed gaps to the alternatives.
+
+Our contribution is a controlled application of the published learners to two weather streams. Three comparisons separate different aspects of the design. Each classifier sees either four lagged measurements or eleven weather and calendar features. Each fuzzy learner first operates under the proposed five-rule cap, then under a cap selected using only the warm-up period. Inspection of learned rules links their weather profiles to the prediction that the complete classifier makes at each rule centre.
+
+\section{Background and Related Work}
+\subsection{Data Stream Mining and Online Learning}
+A stream evaluation tests a changing sequence of models. A prediction at hour $t$ is attributable to the parameters available before the label at $t$ arrives. Gama, Sebastião and Rodrigues explain why cumulative and recent prequential errors answer different questions: a long history can conceal a deterioration in recent performance \cite{gama2013}. We retain cumulative confusion counts and compute recent macro-F1 over a fixed number of scored working hours. River supplies incremental probabilistic, linear, tree and ensemble learners behind a common prediction/update interface \cite{river2021}.
+
+\subsection{Evolving Neuro-Fuzzy Systems and UnimNeuron}
+An evolving fuzzy classifier represents regions of input space by rules whose centres and widths change as the stream arrives. Several rules can fire partially on the same observation. UnimNeuron lets a rule's connective depend on its current feature activations. The original study evaluated this mechanism on benchmark streams and examined fixed connectives and feature weighting through ablations \cite{souza2026unimneuron}. The released comparison and ablation scripts document these as distinct experiments \cite{repository}.
+
+\subsection{From Benchmark Streams to Weather Events}
+The original study leaves open how these learners perform when an inexpensive predictor is already strong: temperature in one hour contains information about the next. It also leaves open whether a rule budget selected in one year transfers to later years. A weather comparison must distinguish temperature persistence, the ability to identify a minority class and the benefit of features describing a daily cycle. Overall accuracy alone cannot separate these effects.
+
+\section{Baseline and Proposed Approach}
+\subsection{Baseline Architecture}
+We use the supplied \texttt{ENF\_UnimNeuron\_PA.py} and \texttt{ENF\_UnimNeuron\_Safe.py} implementations \cite{repository}. A rule $r$ stores a centre $c_r$, scalar width $\sigma_r$, support count and feature relevance weights $w_{rj}$. For standardized input $x$ the implementations compute
+\begin{align}
+ a_{rj} &= \exp[-(x_j-c_{rj})^2/(2\sigma_r^2)],\\
+ h_{rj} &= w_{rj}a_{rj}+(1-w_{rj})e, \qquad e=0.5 .
+\end{align}
+The released code takes the minimum when all contributions are on the low side of $e$, the maximum when all are on the high side, and their mean for a mixed profile. If all equal $e$, all three expressions agree. These are the AND-like, OR-like and compensatory regimes of the implementation evaluated here.
+
+The learners track global centre and dispersion. They can create a rule when a point lies outside the current range of centre distances from the global mean, or sufficiently far from the nearest centre. Otherwise the nearest rule absorbs the point and updates its support, centre and width. Enforcing a cap can discard a low-support rule. A constant rule count can therefore coexist with changing premises.
+
+The variants differ in how they map activations to classes. UnimPA combines normalized activations with a bias term and updates class coefficients by a passive-aggressive margin rule when the activation and distance gates permit. UnimSafe combines local class distributions and updates eligible rules with activation-weighted class evidence and exponential forgetting. A positive PA coefficient difference favours the event relative to the other class. A Safe event share describes a rule's current class evidence. The prediction at a centre incorporates contributions from the complete model.
+
+\paragraph{Reference reproduction}
+We isolated the two fuzzy branches of the repository's \texttt{exp\_sota\_comparison.py} and used its original loader, scaling function, model settings and prequential evaluator. We replayed the complete Sine configuration (40,000 observations, River generator seed 42, first prediction zero). Final cumulative accuracies were 0.5672 for UnimSafe and 0.8764 for UnimPA; the published values were 0.560 and 0.868, respectively \cite{souza2026unimneuron}. Both reproduced the published five-rule final size and incurred zero prediction fallbacks. Thus the ordering and structure agreed, while the accuracies differed by less than 0.009. The available artifacts do not establish the source of this numerical discrepancy. The reference run uses full-stream min--max normalization. The weather experiment learns its transform exclusively from the warm-up.
+
+
+\subsection{Research Motivation and Limitation}
+The repository's benchmark and ablation scripts study the published architecture. Reusing its learners here isolates a different question: which predictive and computational costs accompany a small, inspectable rule base on these weather histories? Original benchmark scores would have a different target and denominator. All weather comparisons below use the same scored hours.
+
+\subsection{Proposed Extension or Investigation}
+The notebook wraps the original array-based learners to accept named features in a fixed order. Separate model instances are trained for each city, representation and seed. The weather targets, controlled replay, reference classifiers, diagnostic exports and validation of the rule cap constitute the extension. The five-rule UnimSafe model specified in the proposal is the primary fuzzy baseline. Tuning changes only the maximum number of rules.
+
+\section{Experimental Setup}
+\subsection{Datasets and Streams}
+The Open-Meteo historical API supplies hourly ERA5 reanalysis for Portimão ($37.1366^\circ$N, $8.5377^\circ$W) and Covilhã ($40.2806^\circ$N, $7.5039^\circ$W) \cite{openmeteo}. The cities provide a coastal--inland comparison: Portimão is on the southern Algarve coast, whereas Covilhã lies farther north in the interior of central Portugal. Applying identical monthly cutoffs at both sites lets us ask whether a compact model retains its advantage when the event is common in one stream and rare in the other. The two-site comparison does not isolate the effects of latitude, elevation or proximity to the sea.
+
+We selected ten complete calendar years so that each monthly cutoff draws on two occurrences of its calendar month in the 2016--2017 warm-up. The remaining eight years supply eight held-out annual cycles. This covers every season in both calibration and evaluation and allows seasonal comparisons without tuning on the evaluation years. Each city has 87,672 hourly positions from January 2016 through December 2025. Temperature at 2 m, relative humidity at 2 m, precipitation and wind speed at 10 m are observed throughout the cached series. A common labelled cohort selects Monday through Friday, 08:00 to 17:59, Europe/Lisbon. Public holidays follow the weekday rule. Lags are formed on the full hourly grid: the predictor for Monday at 08:00 uses Monday at 07:00.
+
+For each local month $m$, $q_m$ is the empirical 80th percentile of observed working-hour temperatures for that month across both cities in 2016--2017. The event is $y_t=\mathbf{1}\{T_t\geq q_{m(t)}\}$. Twelve cutoffs use 10,420 city-hours and range from 15.50$^\circ$C in January to 31.92$^\circ$C in July. Identical cutoffs apply to both cities, so the chosen percentile need not produce a 20\% event rate in each city.
+
+\begin{table}[t]
+\caption{Work-hour cohort under the frozen monthly thresholds.}
+\label{tab:data}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+City & Period & Hours & Events & Event (\%)\\
+\midrule
+Portimão & 2016--17 & 5,210 & 1,741 & 33.42\\
+Portimão & 2018--25 & 20,880 & 6,802 & 32.58\\
+Covilhã & 2016--17 & 5,210 & 384 & 7.37\\
+Covilhã & 2018--25 & 20,880 & 1,459 & 6.99\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Pooled working-hour 80th percentile by calendar month, frozen from 2016--2017. All temperatures are in $^\circ$C.}
+\label{tab:cutoffs}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Month & $q_m$ & Month & $q_m$ & Month & $q_m$\\
+\midrule
+Jan & 15.50 & May & 24.80 & Sep & 29.20\\
+Feb & 16.40 & Jun & 29.80 & Oct & 26.00\\
+Mar & 17.22 & Jul & 31.92 & Nov & 19.22\\
+Apr & 21.32 & Aug & 31.90 & Dec & 15.80\\
+\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{Event incidence and persistence}
+Across all 26,090 working hours per city in 2016--2025, Portimão recorded 8,543 event hours (32.74\%) and Covilhã 1,843 (7.06\%). Events also lasted longer in Portimão. An episode is a run of event hours exactly one hour apart; an intervening non-event or an overnight gap ends it. Portimão had 1,488 episodes averaging 5.74 hours, with a maximum of 10. Covilhã had 431 averaging 4.28 hours, with a maximum of nine. At least three event hours occurred on 51.17\% of Portimão workdays and 13.26\% of Covilhã workdays. Thus a typical Portimão episode occupied over half the ten-hour shift. These full-period descriptors include warm-up; the predictive comparisons below use 2018--2025 only.
+
+\subsection{Feature Representations and Evaluation Protocol}
+Representation A uses previous-hour temperature, humidity, precipitation and wind speed. B adds seven features: the one-hour temperature difference ending at $t-1$, six-hour mean and standard deviation of temperature, six-hour mean humidity, the count of rainy hours in the preceding 24 hours (at least 0.1 mm), and sine and cosine of the target local hour. Weather windows end at $t-1$. Target clock time is known at prediction. The exploratory notebook examined lagged values, trailing averages and correlations. The final comparison evaluates the B features jointly, so it cannot isolate the effect of any single feature.
+
+The first two years supply the pooled imputation medians and the mean and standard deviation for each input. These statistics stay fixed for 2018--2025. During warm-up the city model learns without contributing to reported metrics. At each subsequent eligible timestamp it predicts, the evaluator scores the decision, then the learner updates. Both representations retain the same timestamps. Immediate labels and retrospective access to reanalysis are assumptions of this replay.
+
+\subsection{Baselines}
+The notebook evaluates seven incremental classifiers. Gaussian naive Bayes (GNB) provides a class-conditional density model. Logistic regression (LR) tests a linear boundary and a Hoeffding tree (HT) tests incremental splits. Online bagging (Bag) combines five HTs, while adaptive random forest (ARF) combines randomized trees with adaptation. Both fuzzy variants use five rules as the primary cap. We also calculate the proposal's persistence reference directly from the cached stream, predicting an event when $T_{t-1}\ge q_{m(t)}$. Using the target month's cutoff matters at month boundaries. An always-negative reference quantifies the class-imbalance advantage in accuracy.
+
+The final notebook uses ordinary HTs as bagging members. Standalone HAT, sliding-window $k$-NN, a standalone linear passive-aggressive classifier and streaming random patches were proposal candidates with no final notebook results. UnimPA's passive-aggressive consequent is internal to the fuzzy system. These distinctions delimit the implemented comparison.
+
+\subsection{Metrics}
+The primary score is macro-F1, $(F_{1,0}+F_{1,1})/2$, computed separately for each city and seed. Event precision is $\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})$ and recall is $\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$. Undefined ratios receive zero. Rolling scores cover the last 300 evaluated observations. Checkpoints occur after the first prediction, every 250 observations and at the endpoint. Seasonal summaries pool confusion counts within each local meteorological season before computing F1.
+
+Time per observation is the sum of prediction and update wall time divided by scored observations. It excludes warm-up, file access, feature construction, metric calculation and diagnostics. The fuzzy adapter's conversions occur inside its timed calls. Final size uses native units: rules, linear coefficients including intercept, class-feature Gaussian distributions, or active tree nodes. The ensemble count sums nodes in active member trees. These quantities describe fitted structure and do not determine memory in bytes.
+
+\subsection{Implementation and Reproducibility Details}
+The primary comparison crosses two cities, two representations, seven learners and seeds 42--51 (280 fits). Every seed sees the same city history. LR uses stochastic gradient descent with step size 0.05. HT has grace period 50, split confidence parameter 0.001, tie threshold 0.1 and majority-class leaves. Bagging uses five such trees. ARF uses five trees, square-root feature sampling and Poisson parameter 6 with the same split settings. GNB uses River defaults. The fuzzy defaults include activation gate 0.3 and distance factor 3. UnimPA caps its margin update at $C=1$; UnimSafe retains 0.99 of previous counts on an eligible update.
+
+The inner search fits on 2016 (2,610 hours per city) and scores 2017 (2,600 hours). Its monthly thresholds, medians and scaler use 2016 only. At seed 42 it tests caps $1,4,7,\ldots,100$ plus 5 for each family, city and representation (280 trials). We maximize validation macro-F1 averaged equally over cities, preferring the smaller cap on an exact tie. The selected cap is shared across cities for each family and representation. Final models use the full two-year warm-up and the previously untouched 2018--2025 evaluation period.
+
+The accompanying notebook \texttt{src/Final\_Project\_Heat\_Stress.ipynb} reads the annual payloads in \texttt{data/raw/} and writes its metrics, checkpoints and rule records to \texttt{results/}. Primary scores, timing, final sizes and the rolling-performance plot come from the completed notebook run using Python 3.14.3 and River 0.24.2. Its recorded end-to-end runtime was 1,871 seconds (31.2 minutes), including preprocessing, evaluation, tuning and output generation. The persistence reference and seasonal breakdowns were computed separately on the same cached data. The Sine reproduction uses the original benchmark protocol.
+
+\section{Results and Discussion}
+\subsection{Predictive Performance}
+
+\begin{table}[t]
+\caption{Mean held-out macro-F1 across ten seeds. P and C denote Portimão and Covilhã; A and B denote the feature sets.}
+\label{tab:perf}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Learner & P--A & P--B & C--A & C--B\\
+\midrule
+GNB & 0.629 & 0.655 & 0.658 & 0.664\\
+LR & 0.762 & 0.821 & 0.803 & 0.842\\
+HT & 0.686 & 0.738 & 0.745 & 0.742\\
+Bag & 0.689 & 0.756 & 0.733 & 0.732\\
+ARF & 0.852 & 0.838 & 0.849 & 0.832\\
+UnimPA & 0.894 & 0.876 & 0.893 & 0.876\\
+UnimSafe & 0.606 & 0.602 & 0.482 & 0.482\\
+\bottomrule\end{tabular}
+\end{table}
+
+With four lagged measurements and five rules, UnimPA led all seven learned classifiers in both cities (Table~\ref{tab:perf}). The closest four-input competitor, ARF, scored 0.852 against 0.894 in Portimão and 0.849 against 0.893 in Covilhã. Adding seven inputs reduced UnimPA's macro-F1 by 0.0185 and 0.0172, respectively. In Covilhã, its event recall rose slightly (0.760 to 0.768), but event precision fell from 0.844 to 0.769.
+
+The richer representation helped some competitors narrow the gap. In Portimão, bagging gained 0.0666 macro-F1, LR gained 0.0597 and HT gained 0.0521. In Covilhã, LR gained 0.0387, while bagging and HT changed by $-0.0010$ and $-0.0030$. ARF scored lower with B in both cities. None of the eleven-input competitors reached four-input UnimPA. The evidence for additional features is therefore strongest for LR across cities and for the single and bagged trees in Portimão.
+
+\begin{table}[t]
+\caption{Event detection on the same 20,880 evaluation hours per city. Precision and recall refer to the event class.}
+\label{tab:event}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+City & Model & Macro-F1 & Prec. & Recall\\
+\midrule
+Portimão & Persistence & 0.916 & 0.942 & 0.833\\
+ & UnimPA A & 0.894 & 0.868 & 0.845\\
+ & UnimSafe A & 0.606 & 0.586 & 0.313\\
+ & ARF A & 0.852 & 0.802 & 0.799\\
+ & LR B & 0.821 & 0.787 & 0.725\\
+Covilhã & Persistence & 0.923 & 0.966 & 0.768\\
+ & UnimPA A & 0.893 & 0.844 & 0.760\\
+ & UnimSafe A & 0.482 & 0.000 & 0.000\\
+ & ARF A & 0.849 & 0.750 & 0.688\\
+ & LR B & 0.842 & 0.801 & 0.627\\
+\bottomrule\end{tabular}
+\end{table}
+
+Persistence was the strongest reference in both cities (Table~\ref{tab:event}). In Portimão, UnimPA/A detected 78 more events than persistence (5,746 versus 5,668) but raised 873 false alarms versus 350. In Covilhã it detected fewer events (1,109 versus 1,121) and raised more false alarms (205 versus 39). The slight recall advantage in Portimão might matter if missed events carry high cost; the data contain no operational costs with which to resolve that choice.
+
+Covilhã exposes a failure that accuracy conceals. Five-rule UnimSafe/A predicted the non-event class at every scored hour. Its accuracy was 93.0\%, its macro-F1 was 0.482 and its event recall was zero. For this setting it matched the always-negative reference exactly. The shared threshold produced an evaluation event prevalence of 7.0\% in Covilhã and 32.6\% in Portimão. These proportions help explain why high accuracy alone provides weak evidence of alerting ability.
+
+\subsection{Computational Cost and Model Complexity}
+
+\begin{table*}[t]
+\caption{Mean $\pm$ sample SD across ten seeds for elapsed milliseconds per scored hour and final size. Sizes count Gaussian distributions (GNB), coefficients (LR), active nodes (trees/ensembles) or rules (Unim).}
+\label{tab:cost}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Set & P time & P size & C time & C size\\
+\midrule
+GNB & A & 0.0745$\pm$0.0043 & 8.0$\pm$0.0 & 0.0722$\pm$0.0037 & 8.0$\pm$0.0\\
+ & B & 0.0827$\pm$0.0075 & 22.0$\pm$0.0 & 0.0835$\pm$0.0056 & 22.0$\pm$0.0\\
+LR & A & 0.0062$\pm$0.0002 & 5.0$\pm$0.0 & 0.0062$\pm$0.0003 & 5.0$\pm$0.0\\
+ & B & 0.0091$\pm$0.0008 & 12.0$\pm$0.0 & 0.0095$\pm$0.0014 & 12.0$\pm$0.0\\
+HT & A & 0.0169$\pm$0.0009 & 169.0$\pm$0.0 & 0.0124$\pm$0.0006 & 83.0$\pm$0.0\\
+ & B & 0.0271$\pm$0.0023 & 159.0$\pm$0.0 & 0.0193$\pm$0.0010 & 59.0$\pm$0.0\\
+Bag & A & 0.0883$\pm$0.0046 & 830.4$\pm$17.0 & 0.0659$\pm$0.0026 & 374.2$\pm$10.9\\
+ & B & 0.1482$\pm$0.0109 & 783.2$\pm$16.4 & 0.1083$\pm$0.0058 & 347.8$\pm$15.2\\
+ARF & A & 0.1608$\pm$0.0108 & 130.4$\pm$34.5 & 0.1068$\pm$0.0042 & 22.2$\pm$19.4\\
+ & B & 0.2011$\pm$0.0091 & 139.0$\pm$28.7 & 0.1241$\pm$0.0052 & 10.8$\pm$6.1\\
+UnimPA & A & 0.2374$\pm$0.0119 & 5.0$\pm$0.0 & 0.2464$\pm$0.0084 & 5.0$\pm$0.0\\
+ & B & 0.2394$\pm$0.0111 & 5.0$\pm$0.0 & 0.2510$\pm$0.0060 & 5.0$\pm$0.0\\
+UnimSafe & A & 0.1932$\pm$0.0192 & 5.0$\pm$0.0 & 0.1962$\pm$0.0063 & 5.0$\pm$0.0\\
+ & B & 0.1895$\pm$0.0044 & 5.0$\pm$0.0 & 0.1971$\pm$0.0066 & 5.0$\pm$0.0\\
+\bottomrule\end{tabular}
+\end{table*}
+
+Table~\ref{tab:cost} reports timing variability as well as native model sizes. Both fuzzy learners reached five rules by the end of warm-up, and their counts stayed at five at every recorded checkpoint in both cities and representations. That is a smaller set of items to inspect than a forest's active tree nodes, although each fuzzy rule contains a vector of centres and feature weights. LR processed observations more quickly than either fuzzy learner in both cities. Increasing input dimensionality also changes the state within a rule: a five-rule model stores 20 centre coordinates with A and 55 with B before counting widths, weights or consequents. Rule count alone misses that cost.
+
+\subsection{Seasonal and Rolling Performance}
+
+\begin{table}[t]
+\caption{Seasonal macro-F1 pooled across evaluation years. Fuzzy models use A and five rules; HT uses B. Seed 42.}
+\label{tab:seasons}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+City & Model & DJF & MAM & JJA & SON\\
+\midrule
+Portimão & Persistence & 0.895 & 0.923 & 0.924 & 0.912\\
+ & UnimPA & 0.863 & 0.899 & 0.909 & 0.891\\
+ & UnimSafe & 0.591 & 0.632 & 0.451 & 0.483\\
+ & HT & 0.760 & 0.698 & 0.809 & 0.666\\
+Covilhã & Persistence & 0.900 & 0.931 & 0.918 & 0.911\\
+ & UnimPA & 0.882 & 0.913 & 0.869 & 0.882\\
+ & UnimSafe & 0.495 & 0.470 & 0.470 & 0.492\\
+ & HT & 0.495 & 0.499 & 0.903 & 0.600\\
+\bottomrule\end{tabular}
+\end{table}
+
+Persistence maintained high macro-F1 in all four seasons (Table~\ref{tab:seasons}). In Covilhã the HT scored 0.903 in summer and 0.495 in winter. Its annual score hides that spread. UnimPA varied less across seasons, while UnimSafe in Covilhã registered no true positives in any season. Seasonal scores summarize repeated calendar periods with different event frequencies; changes in F1 alone cannot establish concept drift.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{rolling_performance.png}
+\caption{Notebook output for the eleven-input representation B. Each line shows the ten-seed mean of rolling macro-F1 over the last 300 scored working hours (all available hours during startup). Checkpoints are spaced 250 scored hours apart after the first observation, with an additional checkpoint at the end.}
+\label{fig:rolling}
+\end{figure*}
+
+Figure~\ref{fig:rolling} shows the recent performance of all seven models with representation B. In Covilhã, a 300-hour window can contain few event hours. A small number of missed events can then move the minority-class F1 sharply. A local dip alone is insufficient evidence that the underlying weather process changed.
+
+\subsection{Validation of the Rule Budget}
+
+\begin{table*}[t]
+\caption{Selection by mean 2017 validation macro-F1. Test results use the selected cap: macro-F1, paired change from five rules, event recall and mean final rule count.}
+\label{tab:tuning}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+Family & Set & Cap & Val$_5$ & Val$_{sel}$ & P F1 & P $\Delta$ & P rec. & P rules & C F1 & C $\Delta$ & C rec. & C rules\\
+\midrule
+UnimPA & A & 4 & 0.870 & 0.871 & 0.891 & -0.004 & 0.843 & 4 & 0.862 & -0.030 & 0.733 & 4\\
+UnimPA & B & 4 & 0.865 & 0.865 & 0.876 & +0.000 & 0.833 & 4 & 0.876 & +0.000 & 0.768 & 4\\
+UnimSafe & A & 16 & 0.530 & 0.531 & 0.607 & +0.001 & 0.314 & 16 & 0.482 & +0.000 & 0.000 & 16\\
+UnimSafe & B & 7 & 0.530 & 0.534 & 0.610 & +0.008 & 0.323 & 7 & 0.482 & +0.000 & 0.000 & 7\\
+\bottomrule\end{tabular}
+\end{table*}
+
+A four-rule cap tied the five-rule UnimPA/B validation score and won the smaller-cap tie-break. UnimPA/A gained less than 0.001 in validation macro-F1 at four rules. The selected cap reduced its held-out macro-F1 from 0.893 to 0.862 in Covilhã. This is an example of a validation choice transferring imperfectly to a later stream.
+
+For UnimSafe/A, increasing the cap from five to sixteen rules raised Portimão macro-F1 by only 0.0014 and left Covilhã event recall at zero. The search did find enough structure to fill a larger cap; the structural change did not resolve the minority-class failure. Across the two feature sets, extra rules and improved validation performance were insufficient grounds for recommending a larger operational model.
+
+
+\subsection{Interpreting the Final Rules}
+
+\begin{table*}[t]
+\caption{Portimão, set A, final rules at seed 42. For each fit we select the highest-support rule and the warmest centre (one row if identical). $T$ in $^\circ$C, RH in \%, rain in mm, wind in km/h; $w_T$ is the temperature weight. Evidence is the event-minus-non-event coefficient for PA or the local event share for Safe. $\hat y(c)$ is the full prediction at the centre.}
+\label{tab:rules}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Family & Budget/cap & Rule & Support & $T$ & RH & Rain & Wind & $w_T$ & Evidence & $\hat y(c)$\\
+\midrule
+UnimPA & Fixed/5 & 1 & 4847 & 16.0 & 77.9 & 0.014 & 9.2 & 1.00 & -8.488 & 0\\
+UnimPA & Fixed/5 & 3 & 3983 & 25.9 & 43.2 & 0.002 & 14.7 & 1.00 & 20.091 & 0\\
+UnimPA & Tuned/4 & 1 & 3107 & 17.2 & 72.5 & 0.016 & 11.0 & 1.00 & -7.162 & 0\\
+UnimPA & Tuned/4 & 3 & 2714 & 24.0 & 48.2 & 0.004 & 14.8 & 1.00 & 17.661 & 0\\
+UnimSafe & Fixed/5 & 1 & 4847 & 16.0 & 77.9 & 0.014 & 9.2 & 0.25 & 0.177 & 0\\
+UnimSafe & Fixed/5 & 3 & 3983 & 25.9 & 43.2 & 0.002 & 14.7 & 0.25 & 0.180 & 0\\
+UnimSafe & Tuned/16 & 16 & 3999 & 28.8 & 38.1 & 0.001 & 8.6 & 0.22 & 0.195 & 0\\
+\bottomrule\end{tabular}
+\end{table*}
+
+Table~\ref{tab:rules} translates four-dimensional centres back into weather units. Consider Portimão's fixed-cap rule 3. Its centre describes a relatively warm, dry hour (25.9$^\circ$C and 43.2\% relative humidity) and has support 3,983. In UnimPA its positive class-coefficient difference favours the event. Yet the full model predicts class 0 at that centre: the intercept and the other active rules enter the same score. Calling it an unconditional high-temperature alert would misread the classifier. The Safe fit has the same fixed-cap centre, but its evidence is a local class share. A PA coefficient difference and a Safe share are on different scales.
+
+With the four-rule PA cap, the warmest retained Portimão centre shifted to 24.0$^\circ$C and 48.2\% humidity. Its event coefficient difference was still positive, and its full-model prediction was still zero. For sixteen-rule Safe, the warmest centre was also the highest-support one: 28.8$^\circ$C, 38.1\% humidity, support 3,999. Its temperature weight was 0.221 and its local event share was only 0.195. Simply adding premises did not force this relatively warm profile to become an alert. Each snapshot summarizes the final model at the end of December 2025; it is not an invariant logical statement about every observed hour near that temperature.
+
+Support measures the number stored by a retained premise. It does not count every time that rule fired, and a final class share is a discounted summary of eligible updates. Likewise, a final rule's weight is a parameter of its membership calculation, not a causal estimate of the importance of temperature. The final inspection at seed 42 provides concrete states that can be traced to the rule export. The ten-seed size and performance tables answer a different question about variability across runs.
+
+\subsection{Statistical Analysis and Discussion}
+
+Ten seeds reproduce algorithmic variation under one realized history per city. At the reported precision, the fixed-cap fuzzy variants, LR, GNB and HT produced identical predictive scores across seeds. Across the four city/representation settings, the sample SD of macro-F1 ranged from 0.0028 to 0.0044 for bagging and from 0.0022 to 0.0047 for ARF. Timing varied even when predictions were identical. Treating the ten runs as ten independent weather histories would understate uncertainty about transfer. The comparisons are therefore descriptive, without a significance test across seeds.
+
+Persistence has a specific informational advantage: the decision rule explicitly receives the target month's cutoff. Neither A nor B gives that cutoff or the month to the learned models; B supplies the hour of day. Consequently the same lagged temperature can imply different decisions at different times of year, even with unchanged recent weather. Comparing against persistence answers whether the complete learned system adds value relative to a rule already available to a scheduler. It cannot isolate architectural capacity under identical access to the threshold. Giving every learner the known margin $T_{t-1}-q_{m(t)}$ would be a targeted follow-up.
+
+The contrast between UnimPA and UnimSafe also qualifies the compactness hypothesis. Equal rule counts and even similar centres can accompany very different recall. The discriminative readout, local class evidence and update gates are plausible sources of the difference. The study did not ablate them individually, log the frequency of each connective, or measure the time needed for a human to understand the rules. The results demonstrate inspectability of learned states, with no quantified claim about human interpretability.
+
+Finally, successive working hours are correlated, the two cities share a national weather context, and each calendar-month cutoff is estimated from only two historical years. Historical reanalysis and immediate labels omit real-time publication delay. These constraints limit geographic and operational generalization, especially for physiological heat risk.
+
+\section{Conclusions and Future Work}
+On the two monthly-threshold weather streams, a five-rule UnimPA with four lagged measurements had the highest macro-F1 among the learned configurations in the primary comparison. Extra features narrowed the gap for logistic regression in both cities and for bagging and the single tree in Portimão. Four-input UnimPA still led every learned alternative. Temperature persistence surpassed it in both cities. Five-rule UnimSafe matched the all-negative reference in Covilhã, and low-dimensional LR was faster than the fuzzy learners. The proposal's expectation of competitive, compact predictions thus held for one fuzzy variant under a specific comparator, feature set and outcome. Extending the replay to other cities, explicitly providing the monthly threshold margin, and testing later annual blocks would help distinguish limitations of the inputs from limitations of the learning mechanism.
+
+\section*{AI-Use Statement}
+Gen AI assisted with notebook adaptation, coding, and writing support.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
