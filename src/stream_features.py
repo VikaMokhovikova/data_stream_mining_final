@@ -10,6 +10,8 @@ SHIFT_START, SHIFT_END = 8, 18  # Inclusive start, exclusive end.
 RAW_VARIABLES = [
     'temperature_2m', 'relative_humidity_2m',
     'precipitation', 'wind_speed_10m',
+    'month_sin',
+    'month_cos'
 ]
 REP_A = [f'lag1_{variable}' for variable in RAW_VARIABLES]
 REP_B = REP_A + [
@@ -21,7 +23,7 @@ REP_B = REP_A + [
     'shift_hour_sin',
     'shift_hour_cos',
 ]
-assert len(REP_A) == 4 and len(REP_B) == 11
+assert len(REP_A) == 6 and len(REP_B) == 13
 assert 'temperature_2m' not in REP_A + REP_B
 assert len(set(REP_B)) == len(REP_B)
 
@@ -61,4 +63,8 @@ def construct_stream(frame, monthly_thresholds):
     # Calendar features are known before the target hour begins.
     out['shift_hour_sin'] = np.sin(2 * np.pi * local.hour / 24)
     out['shift_hour_cos'] = np.cos(2 * np.pi * local.hour / 24)
+
+    month_angle = 2 * np.pi * (local.month - 1) / 12
+    out['month_sin'] = np.sin(month_angle)
+    out['month_cos'] = np.cos(month_angle)
     return out
