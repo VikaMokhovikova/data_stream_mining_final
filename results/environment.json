@@ -26,7 +26,7 @@
     51
   ],
   "ensemble_size": 5,
-  "python_version": "3.14.3",
+  "python_version": "3.12.12",
   "packages": {
     "numpy": "2.5.5",
     "pandas": "2.3.3",
@@ -35,5 +35,5 @@
     "scikit-learn": "1.9.1",
     "river": "0.24.2"
   },
-  "generated_utc": "2026-11-21T12:11:11.883451+00:00"
+  "generated_utc": "2026-11-26T12:54:12.579517+00:00"
 }
