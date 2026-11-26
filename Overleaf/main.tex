@@ -15,61 +15,79 @@
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
 \begin{document}
-\title{Evaluating UnimNeuron for One-Hour-Ahead High-Temperature Prediction in Portimão and Covilhã}
-\author{\IEEEauthorblockN{Diogo Caldeirinha, Arsenii Prorokov, Vladislav Botnev, Victoriya Mokhovikova, Yan Sidoryk}
-\IEEEauthorblockA{\textit{NOVA Information Management School (NOVA IMS)}\\
-Universidade NOVA de Lisboa, Lisbon, Portugal}}
+
+\title{Comparing UnimNeuron against commonly used Online Classifiers for
+One-Hour-Ahead High-Temperature Prediction in Portimão and Covilhã}
+
+\author{%
+  \IEEEauthorblockN{%
+    Diogo Caldeirinha -- 20231689,
+    Arsenii Prorokov -- 20230784,
+    Vladislav Botnev -- 20230795\\
+    Victoriya Mokhovikova -- 20230796,
+    Yan Sidoryk -- 20222004%
+  }
+  \IEEEauthorblockA{%
+    \textit{NOVA Information Management School (NOVA IMS)}\\
+    Universidade NOVA de Lisboa, Lisbon, Portugal%
+  }
+}
+
 \maketitle
 \begin{abstract}
-We evaluate two UnimNeuron classifiers for predicting whether the next working hour will reach a seasonal temperature threshold. We replay ten years of hourly Open-Meteo ERA5 data for Portimão and Covilhã. Two years establish twelve calendar-month thresholds, preprocessing parameters and initial models. Over the following eight years, each learner predicts before receiving the observed temperature. We compare five-rule UnimPA and UnimSafe with five incremental classifiers across ten seeds, evaluate temperature persistence, and select alternative rule budgets on a chronological validation year. With four lagged inputs, five-rule UnimPA achieved macro-F1 of 0.894 in Portimão and 0.893 in Covilhã, ahead of all learned comparators. Adding seven features reduced UnimPA macro-F1 in both cities, although logistic regression improved in both. Temperature persistence scored 0.916 and 0.923, respectively. Five-rule UnimSafe missed all 1,459 events in Covilhã. These results support compact predictive models but also show how a strong reference and rare-event recall change the interpretation of their performance.
+(Diogo - Perfect - no need to review)
+We evaluate two UnimNeuron classifiers for predicting whether the next working hour will reach a seasonal temperature threshold. We replay ten years of hourly Open-Meteo ERA5 data for Portimão and Covilhã. Two years establish twelve calendar-month thresholds, preprocessing parameters and initial models. Over the following eight years, each learner predicts before receiving the observed temperature. We compare five-rule UnimPA and UnimSafe with five incremental classifiers across ten seeds, evaluate temperature persistence across the 2 cities, and select alternative rule budgets on a chronological validation year. With four lagged inputs, five-rule UnimPA achieved macro-F1 of 0.894 in Portimão and 0.893 in Covilhã, ahead of all learned comparators. Adding seven features reduced UnimPA macro-F1 in both cities, although logistic regression improved in both. Five-rule UnimSafe missed all 1,459 events in Covilhã for both representations. These results show that UnimPA is a very good model and is on par with commonly used online classifiers for this specific rare-event stream case, but UnimSafe does not.
 \end{abstract}
 \begin{IEEEkeywords}
 data stream mining, evolving neuro-fuzzy systems, UnimNeuron, prequential evaluation, hourly temperature prediction
 \end{IEEEkeywords}
 
 \section{Introduction}
+(Diogo - Good - no need to review)
 An outdoor-work scheduler making a decision at the start of an hour knows the recent weather and the time of day. Can those observations predict an unusually warm hour? In winter, a temperature that is high for the month can be mild in absolute terms. We use the term \emph{event} for a temperature exceedance relative to the month. Worker exposure, exertion and health outcomes are outside the data.
 
 Our research question is: \emph{How does UnimNeuron compare with established online classifiers in predictive performance, computational efficiency and model structure for one-hour-ahead high-temperature prediction on ten years of Open-Meteo weather from Portimão and Covilhã?} The hypothesis was that a small fuzzy rule base could give competitive predictions, that simpler classifiers might process observations faster, and that performance could vary with city and season. The proposal specified no numerical equivalence margin. We therefore report observed gaps to the alternatives.
 
-Our contribution is a controlled application of the published learners to two weather streams. Three comparisons separate different aspects of the design. Each classifier sees either four lagged measurements or eleven weather and calendar features. Each fuzzy learner first operates under the proposed five-rule cap, then under a cap selected using only the warm-up period. Inspection of learned rules links their weather profiles to the prediction that the complete classifier makes at each rule centre.
+Our contribution is a controlled application of the published learners to two new complementary weather streams. Each classifier sees 2 data representations, either four lagged measurements or eleven weather and calendar features. Each fuzzy learner first operates under the proposed five-rule cap, then under a cap selected from tuning using only the warm-up period. Inspection of learned rules links their weather profiles to the prediction that the complete classifier makes at each rule centre.
 
 \section{Background and Related Work}
+(Diogo - Reviewed but can be improved)
 \subsection{Data Stream Mining and Online Learning}
-A stream evaluation tests a changing sequence of models. A prediction at hour $t$ is attributable to the parameters available before the label at $t$ arrives. Gama, Sebastião and Rodrigues explain why cumulative and recent prequential errors answer different questions: a long history can conceal a deterioration in recent performance \cite{gama2013}. We retain cumulative confusion counts and compute recent macro-F1 over a fixed number of scored working hours. River supplies incremental probabilistic, linear, tree and ensemble learners behind a common prediction/update interface \cite{river2021}.
+In one-hour-ahead prediction, the order of prediction and learning matters. The model first predicts whether the next working hour will reach the temperature threshold. Once the outcome is observed, the prediction is scored and the model can learn from that observation. This test-then-train procedure is known as prequential evaluation~\cite{gama2013}. We assess performance over two time scales. Cumulative confusion counts summarize errors across the full evaluation period, while macro-F1 over a rolling window of scored working hours reveals changes that a long-run average can obscure. We use River to evaluate the online comparison models under the same prediction and update sequence~\cite{river2021}.
 
 \subsection{Evolving Neuro-Fuzzy Systems and UnimNeuron}
-An evolving fuzzy classifier represents regions of input space by rules whose centres and widths change as the stream arrives. Several rules can fire partially on the same observation. UnimNeuron lets a rule's connective depend on its current feature activations. The original study evaluated this mechanism on benchmark streams and examined fixed connectives and feature weighting through ablations \cite{souza2026unimneuron}. The released comparison and ablation scripts document these as distinct experiments \cite{repository}.
+An evolving neuro-fuzzy classifier learns rules that describe regions of the feature space. In this application, a rule can describe a range of recent weather conditions. Its centre identifies a typical feature profile, while its widths determine how closely an observation must match that profile to activate the rule. Several rules can contribute to the same prediction. UnimNeuron also allows the way a rule combines its feature memberships to depend on their activation levels~\cite{souza2026unimneuron}. The original study evaluated this mechanism on benchmark streams, and the accompanying repository provides separate experiments for classifier comparisons and for testing the effects of individual model components~\cite{repository}.
 
-\subsection{From Benchmark Streams to Weather Events}
-The original study leaves open how these learners perform when an inexpensive predictor is already strong: temperature in one hour contains information about the next. It also leaves open whether a rule budget selected in one year transfers to later years. A weather comparison must distinguish temperature persistence, the ability to identify a minority class and the benefit of features describing a daily cycle. Overall accuracy alone cannot separate these effects.
+\subsection{From Benchmark Streams to Hourly Weather Events}
+
+Hourly temperature gives this study a specific prediction challenge. A warm hour often follows another warm hour, so recent observations may already contain much of the information needed to predict a threshold exceedance. The question is how much each classifier gains from a richer description of those conditions. We therefore compare UnimPA and UnimSafe with standard online classifiers using either four lagged weather measurements or an expanded set of eleven weather and calendar features. We also compare a five-rule cap with a cap selected during warm-up.
 
 \section{Baseline and Proposed Approach}
 \subsection{Baseline Architecture}
-We use the supplied \texttt{ENF\_UnimNeuron\_PA.py} and \texttt{ENF\_UnimNeuron\_Safe.py} implementations \cite{repository}. A rule $r$ stores a centre $c_r$, scalar width $\sigma_r$, support count and feature relevance weights $w_{rj}$. For standardized input $x$ the implementations compute
-\begin{align}
- a_{rj} &= \exp[-(x_j-c_{rj})^2/(2\sigma_r^2)],\\
- h_{rj} &= w_{rj}a_{rj}+(1-w_{rj})e, \qquad e=0.5 .
-\end{align}
-The released code takes the minimum when all contributions are on the low side of $e$, the maximum when all are on the high side, and their mean for a mixed profile. If all equal $e$, all three expressions agree. These are the AND-like, OR-like and compensatory regimes of the implementation evaluated here.
+(Diogo - Perfect - Reviewed)
+The main contribution of the UnimNeuron paper is automatic selection of the logical connective within a fuzzy rule~\cite{souza2026unimneuron}. Each rule describes a group of similar observations through a centre and a width. For each incoming observation, the model computes how closely each feature matches the rule and adjusts that match by the feature's relevance. The UnimNeuron then combines these values into a single rule activation using the \emph{unimum} operator.
 
-The learners track global centre and dispersion. They can create a rule when a point lies outside the current range of centre distances from the global mean, or sufficiently far from the nearest centre. Otherwise the nearest rule absorbs the point and updates its support, centre and width. Enforcing a cap can discard a low-support rule. A constant rule count can therefore coexist with changing premises.
+In the released implementation~\cite{repository}, the operator takes the minimum when all values are at or below \(0.5\) (AND-like), the maximum when all are at or above \(0.5\) (OR-like), and the mean when they fall on both sides (compensatory). Thus, the same rule can use different connectives for different observations, and its activation is independent of feature order. The paper also introduces an index \(\rho\) that indicates whether the feature evidence lies mostly below, mostly above, or on both sides of the neutral value~\cite{souza2026unimneuron}.
 
-The variants differ in how they map activations to classes. UnimPA combines normalized activations with a bias term and updates class coefficients by a passive-aggressive margin rule when the activation and distance gates permit. UnimSafe combines local class distributions and updates eligible rules with activation-weighted class evidence and exponential forgetting. A positive PA coefficient difference favours the event relative to the other class. A Safe event share describes a rule's current class evidence. The prediction at a centre incorporates contributions from the complete model.
+UnimPA and UnimSafe share this rule structure but use the activations differently. UnimPA adjusts class coefficients when the correct class has too small a prediction margin. UnimSafe combines the class proportions learned by individual rules, giving more influence to rules that match the observation closely. In both models, rule centres can evolve even when the number of rules is capped.
 
 \paragraph{Reference reproduction}
-We isolated the two fuzzy branches of the repository's \texttt{exp\_sota\_comparison.py} and used its original loader, scaling function, model settings and prequential evaluator. We replayed the complete Sine configuration (40,000 observations, River generator seed 42, first prediction zero). Final cumulative accuracies were 0.5672 for UnimSafe and 0.8764 for UnimPA; the published values were 0.560 and 0.868, respectively \cite{souza2026unimneuron}. Both reproduced the published five-rule final size and incurred zero prediction fallbacks. Thus the ordering and structure agreed, while the accuracies differed by less than 0.009. The available artifacts do not establish the source of this numerical discrepancy. The reference run uses full-stream min--max normalization. The weather experiment learns its transform exclusively from the warm-up.
+(Diogo - Perfect - Reviewed)
+We ran the UnimNeuron ablation experiment locally using the authors' code~\cite{repository}. On the 10,000-observation Elec2 stream, our run reproduced the reference table's final prequential accuracies of 79.7\% for UnimPA and 59.1\% for UnimSafe. Both models finished with five rules. This result illustrates why we evaluate both variants on the weather streams: even with the same number of rules, their predictive performance can differ substantially, as well as with other online classifiers.
 
 
 \subsection{Research Motivation and Limitation}
-The repository's benchmark and ablation scripts study the published architecture. Reusing its learners here isolates a different question: which predictive and computational costs accompany a small, inspectable rule base on these weather histories? Original benchmark scores would have a different target and denominator. All weather comparisons below use the same scored hours.
+(Diogo - Reviewed)
+The original study evaluates UnimNeuron on benchmark streams~\cite{souza2026unimneuron,repository}. We ask whether UnimPA and UnimSafe can match other online classifiers in predicting high-temperature events one hour ahead with a small set of rules. We compare predictive performance and computational cost over the same hours in each city, as well as model structure. Our findings are limited to the two weather streams studied.
 
 \subsection{Proposed Extension or Investigation}
-The notebook wraps the original array-based learners to accept named features in a fixed order. Separate model instances are trained for each city, representation and seed. The weather targets, controlled replay, reference classifiers, diagnostic exports and validation of the rule cap constitute the extension. The five-rule UnimSafe model specified in the proposal is the primary fuzzy baseline. Tuning changes only the maximum number of rules.
+(Diogo - Reviewed)
+We extend the original UnimNeuron study~\cite{souza2026unimneuron,repository} by evaluating UnimPA and UnimSafe against commonly used online classifiers on two new weather streams. Each spans ten years (2016--2025), one for Covilhã in Portugal's central interior and one for Portimão on its southern coast. We predict rare high-temperature events one hour ahead and compare predictive performance, computational cost and model complexity. We also examine how the learned rules change when the five-rule cap is tuned during warm-up.
 
 \section{Experimental Setup}
+(Diogo - Not Reviewed from here onwards)
 \subsection{Datasets and Streams}
-The Open-Meteo historical API supplies hourly ERA5 reanalysis for Portimão ($37.1366^\circ$N, $8.5377^\circ$W) and Covilhã ($40.2806^\circ$N, $7.5039^\circ$W) \cite{openmeteo}. The cities provide a coastal--inland comparison: Portimão is on the southern Algarve coast, whereas Covilhã lies farther north in the interior of central Portugal. Applying identical monthly cutoffs at both sites lets us ask whether a compact model retains its advantage when the event is common in one stream and rare in the other. The two-site comparison does not isolate the effects of latitude, elevation or proximity to the sea.
+The Open-Meteo historical API supplies hourly ERA5 reanalysis for Portimão ($37.1366^\circ$N, $8.5377^\circ$W) and Covilhã ($40.2806^\circ$N, $7.5039^\circ$W) \cite{openmeteo,hersbach2020}. The cities provide a coastal--inland comparison: Portimão is on the southern Algarve coast, whereas Covilhã lies farther north in the interior of central Portugal. Applying identical monthly cutoffs at both sites lets us ask whether a compact model retains its advantage when the event is common in one stream and rare in the other. The two-site comparison does not isolate the effects of latitude, elevation or proximity to the sea.
 
 We selected ten complete calendar years so that each monthly cutoff draws on two occurrences of its calendar month in the 2016--2017 warm-up. The remaining eight years supply eight held-out annual cycles. This covers every season in both calibration and evaluation and allows seasonal comparisons without tuning on the evaluation years. Each city has 87,672 hourly positions from January 2016 through December 2025. Temperature at 2 m, relative humidity at 2 m, precipitation and wind speed at 10 m are observed throughout the cached series. A common labelled cohort selects Monday through Friday, 08:00 to 17:59, Europe/Lisbon. Public holidays follow the weekday rule. Lags are formed on the full hourly grid: the predictor for Monday at 08:00 uses Monday at 07:00.
 
@@ -114,7 +132,7 @@ Representation A uses previous-hour temperature, humidity, precipitation and win
 The first two years supply the pooled imputation medians and the mean and standard deviation for each input. These statistics stay fixed for 2018--2025. During warm-up the city model learns without contributing to reported metrics. At each subsequent eligible timestamp it predicts, the evaluator scores the decision, then the learner updates. Both representations retain the same timestamps. Immediate labels and retrospective access to reanalysis are assumptions of this replay.
 
 \subsection{Baselines}
-The notebook evaluates seven incremental classifiers. Gaussian naive Bayes (GNB) provides a class-conditional density model. Logistic regression (LR) tests a linear boundary and a Hoeffding tree (HT) tests incremental splits. Online bagging (Bag) combines five HTs, while adaptive random forest (ARF) combines randomized trees with adaptation. Both fuzzy variants use five rules as the primary cap. We also calculate the proposal's persistence reference directly from the cached stream, predicting an event when $T_{t-1}\ge q_{m(t)}$. Using the target month's cutoff matters at month boundaries. An always-negative reference quantifies the class-imbalance advantage in accuracy.
+The notebook evaluates seven incremental classifiers. Gaussian naive Bayes (GNB) provides a class-conditional density model. Logistic regression (LR) tests a linear boundary and a Hoeffding tree (HT) tests incremental splits \cite{domingos2000}. Online bagging (Bag) combines five HTs \cite{oza2001}, while adaptive random forest (ARF) combines randomized trees with adaptation \cite{gomes2017}. Both fuzzy variants use five rules as the primary cap. We also calculate the proposal's persistence reference directly from the cached stream, predicting an event when $T_{t-1}\ge q_{m(t)}$. Using the target month's cutoff matters at month boundaries. An always-negative reference quantifies the class-imbalance advantage in accuracy.
 
 The final notebook uses ordinary HTs as bagging members. Standalone HAT, sliding-window $k$-NN, a standalone linear passive-aggressive classifier and streaming random patches were proposal candidates with no final notebook results. UnimPA's passive-aggressive consequent is internal to the fuzzy system. These distinctions delimit the implemented comparison.
 

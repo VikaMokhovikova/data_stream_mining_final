@@ -18,6 +18,9 @@ The models are compared on two sets of input features. Representation A has 4 fe
 | `data/processed/` | The two city streams and their source manifest. |
 | `results/` | Experiment metrics, checkpoints, confusion matrices and configuration files. Subfolders hold tables and figures. |
 | `Old_Exploratory_Notebook_Not_Main/` | Archived exploratory notebook explaining how we got to the set of features the model currently has, optional for reproducing the final experiment. |
+| `Overleaf/` | Editable LaTeX source files for the IEEE report. |
+| `Overleaf.zip` | Packaged report source, ready to upload to Overleaf as a project. |
+| `Report.pdf` | Compiled IEEE report with the methods, results and conclusions. |
 | `requirements.txt` | Python dependencies. |
 
 ## Run the experiment
