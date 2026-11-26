@@ -10,13 +10,17 @@ The models are compared across 2 different set of input features: representation
 
 | Path | Contents |
 | --- | --- |
-| `src/Final_Project_Heat_Stress.ipynb` | Main notebook for data preparation, tuning, evaluation and rule interpretation. |
-| `src/*.py` | Local model and tuning code, including the UnimPA and UnimSafe implementations. |
-| `data/raw/` | Cached Open-Meteo weather downloads. |
-| `data/processed/` | The two city streams and their source manifest. |
-| `results/` | Experiment metrics, checkpoints, confusion matrices and configuration files. Subfolders hold tables, figures and tuning experiments outputs. |
-| `Old_Exploratory_Notebook_Not_Main/` | Archived exploratory notebook explaining how we got to the set of features the model currently has, optional for reproducing the final experiment. |
-| `requirements.txt` | Python dependencies. |
+| `src/Final_Project_Heat_Stress.ipynb` | Main notebook for preparing the two city streams, tuning models, evaluating them across ten seeds and interpreting the learned rules. |
+| `src/*.py` | Python modules used by the main notebook, including the UnimPA and UnimSafe implementations and tuning code. |
+| `data/raw/` | Cached hourly weather data downloaded from Open-Meteo. |
+| `data/processed/` | Processed streams for Portimão and Covilhã, plus the source manifest. |
+| `results/` | Weather experiment outputs. Summary tables are in `tables/`, plots in `figures/` and tuning results in `tuning/`. |
+| `Old_Exploratory_Notebook_Not_Main/` | Archived notebook documenting feature exploration and selection. Optional when reproducing the final experiment. |
+| `DSM_Baseline.zip` | Original UnimNeuron benchmark code, reference results and outputs from our local baseline run. |
+| `Overleaf/` | Editable LaTeX source files for the IEEE report. |
+| `Overleaf.zip` | Packaged report source, ready to upload to Overleaf as a project. |
+| `Report.pdf` | Compiled IEEE report with the methods, results and conclusions. |
+| `requirements.txt` | Python dependencies for running the weather experiment. |
 
 ## Run the experiment
 
