@@ -1,29 +1,29 @@
 city,representation,model,TN,FP,FN,TP
-Portimão,A,Gaussian Naive Bayes,11032.0,3046.0,2969.0,3833.0
-Portimão,A,Online Logistic Regression,13336.0,742.0,802.0,6000.0
-Portimão,A,Hoeffding Tree,13156.0,922.0,1079.0,5723.0
-Portimão,A,Online Bagging,13393.4,684.6,881.6,5920.4
-Portimão,A,Adaptive Random Forest,13028.0,1050.0,1367.0,5435.0
-Portimão,A,UnimPA,12934.0,1144.0,1142.0,5660.0
-Portimão,A,UnimSafe,12615.0,1463.0,4711.0,2091.0
-Portimão,B,Gaussian Naive Bayes,10306.0,3772.0,2562.0,4240.0
-Portimão,B,Online Logistic Regression,13407.0,671.0,628.0,6174.0
-Portimão,B,Hoeffding Tree,13204.0,874.0,1014.0,5788.0
-Portimão,B,Online Bagging,13460.8,617.2,894.5,5907.5
-Portimão,B,Adaptive Random Forest,12905.2,1172.8,1407.0,5395.0
-Portimão,B,UnimPA,12937.0,1141.0,1139.0,5663.0
-Portimão,B,UnimSafe,12620.0,1458.0,4712.0,2090.0
-Covilhã,A,Gaussian Naive Bayes,16087.0,3334.0,287.0,1172.0
-Covilhã,A,Online Logistic Regression,19337.0,84.0,322.0,1137.0
-Covilhã,A,Hoeffding Tree,19107.0,314.0,214.0,1245.0
-Covilhã,A,Online Bagging,19310.0,111.0,378.2,1080.8
-Covilhã,A,Adaptive Random Forest,19195.2,225.8,552.0,907.0
-Covilhã,A,UnimPA,19153.0,268.0,338.0,1121.0
+Portimão,A,Gaussian Naive Bayes,12394.0,1684.0,1056.0,5746.0
+Portimão,A,Online Logistic Regression,13313.0,765.0,699.0,6103.0
+Portimão,A,Hoeffding Tree,13369.0,709.0,747.0,6055.0
+Portimão,A,Online Bagging,13479.5,598.5,777.5,6024.5
+Portimão,A,Adaptive Random Forest,13423.8,654.2,768.6,6033.4
+Portimão,A,UnimPA,13082.0,996.0,1104.0,5698.0
+Portimão,A,UnimSafe,12608.0,1470.0,4691.0,2111.0
+Portimão,B,Gaussian Naive Bayes,11528.0,2550.0,1649.0,5153.0
+Portimão,B,Online Logistic Regression,13421.0,657.0,522.0,6280.0
+Portimão,B,Hoeffding Tree,13677.0,401.0,715.0,6087.0
+Portimão,B,Online Bagging,13709.5,368.5,577.1,6224.9
+Portimão,B,Adaptive Random Forest,13587.9,490.1,702.4,6099.6
+Portimão,B,UnimPA,12935.0,1143.0,1139.0,5663.0
+Portimão,B,UnimSafe,12584.0,1494.0,4681.0,2121.0
+Covilhã,A,Gaussian Naive Bayes,18100.0,1321.0,100.0,1359.0
+Covilhã,A,Online Logistic Regression,19284.0,137.0,262.0,1197.0
+Covilhã,A,Hoeffding Tree,19270.0,151.0,199.0,1260.0
+Covilhã,A,Online Bagging,19299.8,121.2,195.2,1263.8
+Covilhã,A,Adaptive Random Forest,19305.2,115.8,199.6,1259.4
+Covilhã,A,UnimPA,19303.0,118.0,320.0,1139.0
 Covilhã,A,UnimSafe,19421.0,0.0,1459.0,0.0
-Covilhã,B,Gaussian Naive Bayes,16091.0,3330.0,173.0,1286.0
-Covilhã,B,Online Logistic Regression,19309.0,112.0,254.0,1205.0
-Covilhã,B,Hoeffding Tree,19000.0,421.0,333.0,1126.0
-Covilhã,B,Online Bagging,19331.9,89.1,517.1,941.9
-Covilhã,B,Adaptive Random Forest,19142.5,278.5,526.8,932.2
+Covilhã,B,Gaussian Naive Bayes,17327.0,2094.0,105.0,1354.0
+Covilhã,B,Online Logistic Regression,19259.0,162.0,211.0,1248.0
+Covilhã,B,Hoeffding Tree,19338.0,83.0,271.0,1188.0
+Covilhã,B,Online Bagging,19329.0,92.0,186.5,1272.5
+Covilhã,B,Adaptive Random Forest,19329.3,91.7,205.3,1253.7
 Covilhã,B,UnimPA,19083.0,338.0,338.0,1121.0
 Covilhã,B,UnimSafe,19421.0,0.0,1459.0,0.0
