@@ -1,29 +1,29 @@
 city,representation,model,unit,final_size,final_size_sd
-Portimão,A,Gaussian Naive Bayes,class-feature Gaussians,8.0,0.0
-Portimão,A,Online Logistic Regression,coefficients incl. intercept,5.0,0.0
-Portimão,A,Hoeffding Tree,tree nodes,169.0,0.0
-Portimão,A,Online Bagging,active ensemble tree nodes,830.4,17.024165830437106
-Portimão,A,Adaptive Random Forest,active ensemble tree nodes,130.4,34.46157280218069
+Portimão,A,Gaussian Naive Bayes,class-feature Gaussians,12.0,0.0
+Portimão,A,Online Logistic Regression,coefficients incl. intercept,7.0,0.0
+Portimão,A,Hoeffding Tree,tree nodes,119.0,0.0
+Portimão,A,Online Bagging,active ensemble tree nodes,614.8,15.33188398947326
+Portimão,A,Adaptive Random Forest,active ensemble tree nodes,242.6,138.48642131591419
 Portimão,A,UnimPA,rules,5.0,0.0
 Portimão,A,UnimSafe,rules,5.0,0.0
-Portimão,B,Gaussian Naive Bayes,class-feature Gaussians,22.0,0.0
-Portimão,B,Online Logistic Regression,coefficients incl. intercept,12.0,0.0
-Portimão,B,Hoeffding Tree,tree nodes,159.0,0.0
-Portimão,B,Online Bagging,active ensemble tree nodes,783.2,16.396476586280485
-Portimão,B,Adaptive Random Forest,active ensemble tree nodes,139.0,28.658913680272907
+Portimão,B,Gaussian Naive Bayes,class-feature Gaussians,26.0,0.0
+Portimão,B,Online Logistic Regression,coefficients incl. intercept,14.0,0.0
+Portimão,B,Hoeffding Tree,tree nodes,109.0,0.0
+Portimão,B,Online Bagging,active ensemble tree nodes,641.0,18.832595855767387
+Portimão,B,Adaptive Random Forest,active ensemble tree nodes,256.6,125.66905391189634
 Portimão,B,UnimPA,rules,5.0,0.0
 Portimão,B,UnimSafe,rules,5.0,0.0
-Covilhã,A,Gaussian Naive Bayes,class-feature Gaussians,8.0,0.0
-Covilhã,A,Online Logistic Regression,coefficients incl. intercept,5.0,0.0
-Covilhã,A,Hoeffding Tree,tree nodes,83.0,0.0
-Covilhã,A,Online Bagging,active ensemble tree nodes,374.2,10.921945288678605
-Covilhã,A,Adaptive Random Forest,active ensemble tree nodes,22.2,19.349418595916518
+Covilhã,A,Gaussian Naive Bayes,class-feature Gaussians,12.0,0.0
+Covilhã,A,Online Logistic Regression,coefficients incl. intercept,7.0,0.0
+Covilhã,A,Hoeffding Tree,tree nodes,45.0,0.0
+Covilhã,A,Online Bagging,active ensemble tree nodes,272.4,17.48777350671669
+Covilhã,A,Adaptive Random Forest,active ensemble tree nodes,25.4,28.702303430599823
 Covilhã,A,UnimPA,rules,5.0,0.0
 Covilhã,A,UnimSafe,rules,5.0,0.0
-Covilhã,B,Gaussian Naive Bayes,class-feature Gaussians,22.0,0.0
-Covilhã,B,Online Logistic Regression,coefficients incl. intercept,12.0,0.0
-Covilhã,B,Hoeffding Tree,tree nodes,59.0,0.0
-Covilhã,B,Online Bagging,active ensemble tree nodes,347.8,15.149624124416787
-Covilhã,B,Adaptive Random Forest,active ensemble tree nodes,10.8,6.069962474714687
+Covilhã,B,Gaussian Naive Bayes,class-feature Gaussians,26.0,0.0
+Covilhã,B,Online Logistic Regression,coefficients incl. intercept,14.0,0.0
+Covilhã,B,Hoeffding Tree,tree nodes,53.0,0.0
+Covilhã,B,Online Bagging,active ensemble tree nodes,288.8,15.215489184088394
+Covilhã,B,Adaptive Random Forest,active ensemble tree nodes,18.0,16.792855623746664
 Covilhã,B,UnimPA,rules,5.0,0.0
 Covilhã,B,UnimSafe,rules,5.0,0.0

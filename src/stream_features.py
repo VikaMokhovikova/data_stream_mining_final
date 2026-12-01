@@ -10,10 +10,9 @@ SHIFT_START, SHIFT_END = 8, 18  # Inclusive start, exclusive end.
 RAW_VARIABLES = [
     'temperature_2m', 'relative_humidity_2m',
     'precipitation', 'wind_speed_10m',
-    'month_sin',
-    'month_cos'
 ]
-REP_A = [f'lag1_{variable}' for variable in RAW_VARIABLES]
+# Calendar month of the target hour is known in advance, so it is not lagged.
+REP_A = [f'lag1_{variable}' for variable in RAW_VARIABLES] + ['month_sin', 'month_cos']
 REP_B = REP_A + [
     'temperature_change_1h',
     'temperature_mean_6h',
