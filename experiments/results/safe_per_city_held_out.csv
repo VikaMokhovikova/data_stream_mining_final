@@ -1,0 +1,5 @@
+representation,city,threshold,macro_f1,precision,recall
+B,Covilhã,0.25,0.5891,0.2823,0.1885
+A,Covilhã,0.2,0.5987,0.2714,0.2303
+B,Portimão,0.45,0.6289,0.5571,0.3997
+A,Portimão,0.45,0.6294,0.5549,0.4037

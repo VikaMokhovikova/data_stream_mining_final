@@ -1,0 +1,21 @@
+representation,city,setting,macro_f1,precision,recall,agree_prev_label
+A,Portimão,persistence (label),0.8764,0.8333,0.8334,1.0
+A,Portimão,UnimPA default (C=1),0.8754,0.8319,0.8321,0.999
+A,Portimão,UnimPA tuned (C=1.0),0.8754,0.8319,0.8321,0.999
+A,Portimão,"UnimSafe default (forget=0.99, argmax)",0.6036,0.5884,0.3074,0.7105
+A,Portimão,"UnimSafe tuned (forget=0.99, t=0.45)",0.6294,0.5549,0.4037,0.7069
+A,Covilhã,persistence (label),0.8755,0.7683,0.7683,1.0
+A,Covilhã,UnimPA default (C=1),0.8858,0.8071,0.7683,0.9966
+A,Covilhã,UnimPA tuned (C=1.0),0.8858,0.8071,0.7683,0.9966
+A,Covilhã,"UnimSafe default (forget=0.99, argmax)",0.4819,0.0,0.0,0.9301
+A,Covilhã,"UnimSafe tuned (forget=0.99, t=0.45)",0.4819,0.0,0.0,0.9301
+B,Portimão,persistence (label),0.8764,0.8333,0.8334,1.0
+B,Portimão,UnimPA default (C=1),0.8757,0.8323,0.8325,0.9993
+B,Portimão,UnimPA tuned (C=1.0),0.8757,0.8323,0.8325,0.9993
+B,Portimão,"UnimSafe default (forget=0.99, argmax)",0.6037,0.5891,0.3073,0.7107
+B,Portimão,"UnimSafe tuned (forget=0.99, t=0.37)",0.6416,0.5031,0.5594,0.6855
+B,Covilhã,persistence (label),0.8755,0.7683,0.7683,1.0
+B,Covilhã,UnimPA default (C=1),0.8755,0.7683,0.7683,1.0
+B,Covilhã,UnimPA tuned (C=1.0),0.8755,0.7683,0.7683,1.0
+B,Covilhã,"UnimSafe default (forget=0.99, argmax)",0.4819,0.0,0.0,0.9301
+B,Covilhã,"UnimSafe tuned (forget=0.99, t=0.37)",0.5053,0.37,0.0254,0.9293

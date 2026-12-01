@@ -1,0 +1,34 @@
+validation A Portimão done (9s)
+validation A Covilhã done (18s)
+validation B Portimão done (25s)
+validation B Covilhã done (30s)
+selected UnimPA A {'C': 1.0, 'macro_f1': 0.8651}
+selected UnimPA B {'C': 1.0, 'macro_f1': 0.8651}
+selected UnimSafe A {'forget': 0.99, 'threshold': 0.45, 'macro_f1': 0.5356}
+selected UnimSafe B {'forget': 0.99, 'threshold': 0.37, 'macro_f1': 0.5652}
+held-out A Portimão done (39s)
+held-out A Covilhã done (49s)
+held-out B Portimão done (58s)
+held-out B Covilhã done (67s)
+representation     city                                setting  macro_f1  precision  recall  agree_prev_label
+             A Portimão                    persistence (label)    0.8764     0.8333  0.8334            1.0000
+             A Portimão                   UnimPA default (C=1)    0.8754     0.8319  0.8321            0.9990
+             A Portimão                   UnimPA tuned (C=1.0)    0.8754     0.8319  0.8321            0.9990
+             A Portimão UnimSafe default (forget=0.99, argmax)    0.6036     0.5884  0.3074            0.7105
+             A Portimão   UnimSafe tuned (forget=0.99, t=0.45)    0.6294     0.5549  0.4037            0.7069
+             A  Covilhã                    persistence (label)    0.8755     0.7683  0.7683            1.0000
+             A  Covilhã                   UnimPA default (C=1)    0.8858     0.8071  0.7683            0.9966
+             A  Covilhã                   UnimPA tuned (C=1.0)    0.8858     0.8071  0.7683            0.9966
+             A  Covilhã UnimSafe default (forget=0.99, argmax)    0.4819     0.0000  0.0000            0.9301
+             A  Covilhã   UnimSafe tuned (forget=0.99, t=0.45)    0.4819     0.0000  0.0000            0.9301
+             B Portimão                    persistence (label)    0.8764     0.8333  0.8334            1.0000
+             B Portimão                   UnimPA default (C=1)    0.8757     0.8323  0.8325            0.9993
+             B Portimão                   UnimPA tuned (C=1.0)    0.8757     0.8323  0.8325            0.9993
+             B Portimão UnimSafe default (forget=0.99, argmax)    0.6037     0.5891  0.3073            0.7107
+             B Portimão   UnimSafe tuned (forget=0.99, t=0.37)    0.6416     0.5031  0.5594            0.6855
+             B  Covilhã                    persistence (label)    0.8755     0.7683  0.7683            1.0000
+             B  Covilhã                   UnimPA default (C=1)    0.8755     0.7683  0.7683            1.0000
+             B  Covilhã                   UnimPA tuned (C=1.0)    0.8755     0.7683  0.7683            1.0000
+             B  Covilhã UnimSafe default (forget=0.99, argmax)    0.4819     0.0000  0.0000            0.9301
+             B  Covilhã   UnimSafe tuned (forget=0.99, t=0.37)    0.5053     0.3700  0.0254            0.9293
+EXIT 0
