@@ -4,7 +4,7 @@ This data stream mining project compares the UnimNeuron classifiers UnimSafe and
 
 An event is defined relative to the calendar month. Each month’s temperature cutoff is the 80th percentile of work-hour observations pooled across both cities for that month in 2016 and 2017. The 12 cutoffs stay fixed during evaluation. Work hours are weekdays from 08:00 to 18:00 local time, excluding 18:00. The assigned "heat stress" event is approximated by temperature alone; the data contain no physiological or exposure measurements.
 
-The models are compared on two sets of input features. Representation A has 4 features: the previous hour’s temperature, humidity, precipitation and wind speed. Representation B adds 7 features: the one-hour temperature change, six-hour temperature mean and standard deviation, six-hour humidity mean, rainy hours in the past 24 hours, and the hour of day (sine and cosine).
+The models are compared on two sets of input features. Representation A has 5 features: the previous hour’s temperature, humidity, precipitation and wind speed, plus T(t−1) − q(month), the previous hour’s temperature minus the frozen threshold of the target hour’s month. Representation B adds 7 features: the one-hour temperature change, six-hour temperature mean and standard deviation, six-hour humidity mean, rainy hours in the past 24 hours, and the hour of day (sine and cosine).
 
 ## Project structure
 

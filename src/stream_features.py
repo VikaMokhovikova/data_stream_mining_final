@@ -10,10 +10,11 @@ SHIFT_START, SHIFT_END = 8, 18  # Inclusive start, exclusive end.
 RAW_VARIABLES = [
     'temperature_2m', 'relative_humidity_2m',
     'precipitation', 'wind_speed_10m',
-    'month_sin',
-    'month_cos'
 ]
-REP_A = [f'lag1_{variable}' for variable in RAW_VARIABLES]
+# T(t-1) - q(month of t): the previous-hour temperature relative to the target month's
+# frozen warm-up threshold. The month of t is known in advance and q is fixed before replay.
+MONTH_GAP_FEATURE = 'lag1_temperature_minus_month_threshold'
+REP_A = [f'lag1_{variable}' for variable in RAW_VARIABLES] + [MONTH_GAP_FEATURE]
 REP_B = REP_A + [
     'temperature_change_1h',
     'temperature_mean_6h',
@@ -23,7 +24,7 @@ REP_B = REP_A + [
     'shift_hour_sin',
     'shift_hour_cos',
 ]
-assert len(REP_A) == 6 and len(REP_B) == 13
+assert len(REP_A) == 5 and len(REP_B) == 12
 assert 'temperature_2m' not in REP_A + REP_B
 assert len(set(REP_B)) == len(REP_B)
 
@@ -64,7 +65,6 @@ def construct_stream(frame, monthly_thresholds):
     out['shift_hour_sin'] = np.sin(2 * np.pi * local.hour / 24)
     out['shift_hour_cos'] = np.cos(2 * np.pi * local.hour / 24)
 
-    month_angle = 2 * np.pi * (local.month - 1) / 12
-    out['month_sin'] = np.sin(month_angle)
-    out['month_cos'] = np.cos(month_angle)
+    # Distance of the last observed temperature from the target month's threshold.
+    out[MONTH_GAP_FEATURE] = earlier_temperature - threshold_at_t
     return out
