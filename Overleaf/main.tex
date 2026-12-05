@@ -10,6 +10,7 @@
 \usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{url}
+\usepackage{float}
 
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
@@ -36,6 +37,10 @@ One-Hour-Ahead High-Temperature Prediction in Portimão and Covilhã}
 \maketitle
 \begin{abstract}
 We evaluate two UnimNeuron classifiers for predicting whether the next working hour will reach a seasonal temperature threshold. We replay ten years of hourly Open-Meteo ERA5 data for Portimão and Covilhã: two years fix twelve monthly thresholds, preprocessing and initial models, and over the next eight each learner predicts before seeing the observed temperature. We compare five-rule UnimPA and UnimSafe with five incremental classifiers and a persistence rule across ten seeds. Online bagging achieved the highest macro-F1 in all four settings (0.924--0.948), ahead of persistence (0.916 and 0.923), while logistic regression trailed by at most 0.017 and ran 12--16 times faster. UnimPA (0.875--0.914) stayed below persistence, and UnimSafe missed all 1,459 events in Covilhã.
+
+Section~I introduces the problem and paper, Section~II reviews related work, 
+Section~III presents the baseline and proposed approach, Section~IV describes the experiments, Section~V presents and discusses the results, and Section~VI concludes with future work.
+
 \end{abstract}
 \begin{IEEEkeywords}
 data stream mining, evolving neuro-fuzzy systems, UnimNeuron, prequential evaluation, hourly temperature prediction
@@ -43,6 +48,15 @@ data stream mining, evolving neuro-fuzzy systems, UnimNeuron, prequential evalua
 
 \section{Introduction}
 An outdoor-work scheduler making a decision at the start of an hour knows the recent weather and the time of day. Can those observations predict an unusually warm hour? In winter, a temperature that is high for the month can be mild in absolute terms. We use the term \emph{event} for a temperature exceedance relative to the month. Worker exposure, exertion and health outcomes are outside the data.
+
+Coastal Portimão and inland Covilhã offer two settings in which the same
+temperature threshold is reached at different frequencies. A municipality
+planning outdoor maintenance or activities for older residents could use
+a one-hour forecast to decide when to review local conditions. Older adults
+and outdoor workers are particularly vulnerable to heat~\cite{whoheat}.
+For the classifier, the two cities pose a practical question: can a model
+detect unusually warm working hours both where they are common and where
+it sees few examples?
 
 Our research question is: \emph{How does UnimNeuron compare with established online classifiers in predictive performance, computational efficiency and model structure for one-hour-ahead high-temperature prediction on ten years of Open-Meteo weather from Portimão and Covilhã?} The hypothesis was that a small fuzzy rule base could give competitive predictions, that simpler classifiers might process observations faster, and that performance could vary with city and season. The proposal specified no numerical equivalence margin. We therefore report observed gaps to the alternatives.
 
@@ -57,6 +71,20 @@ Angelov and Filev~\cite{angelov2004} showed how a Takagi--Sugeno model can add r
 
 \subsection{From Benchmark Streams to Hourly Weather Events}
 \v{Z}liobait\.e et al.~\cite{zliobaite2015} showed that temporal dependence can make accuracy alone misleading in stream classification. In hourly weather data, several consecutive exceedances can belong to a single warm episode. We therefore describe episode duration alongside event frequency and report event recall to show how often each classifier detects an exceedance.
+
+\subsection{Distinctive Contribution of This Study}
+We evaluate UnimNeuron on two ten-year weather streams using a common
+temperature cutoff for each calendar month. Under this shared definition,
+events account for about 33\% of evaluated working hours in Portimão and
+7\% in Covilhã. This contrast lets us ask whether the same five-rule
+budget can detect next-hour exceedances both where they are frequent
+and where they are rare. We compare UnimPA and UnimSafe with incremental
+classifiers and with a simple forecast that carries the last observed
+temperature forward. The latter comparison shows how much predictive
+value the learned rules add beyond the tendency of temperature to persist
+from one hour to the next.
+
+We found no prior study comparing UnimNeuron with both incremental classifiers and a temperature persistence baseline to predict, one hour ahead, whether temperatures in Portimão and Covilhã would reach a shared monthly threshold.
 
 \section{Baseline and Proposed Approach}
 \subsection{Baseline Architecture}
@@ -79,9 +107,9 @@ We extend the original UnimNeuron study~\cite{souza2026unimneuron,repository} by
 \subsection{Datasets and Streams}
 We replay hourly ERA5 reanalysis from Open-Meteo for coastal Portimão and inland Covilhã from 2016 through 2025~\cite{openmeteo}. Each city has 87,672 complete hourly records of temperature, humidity, precipitation and wind. We score weekdays from 08:00 through 17:00 (Europe/Lisbon): 5,210 warm-up hours (2016--17) and 20,880 evaluation hours (2018--25) per city. Lags use the full hourly grid, so Monday 08:00 uses Monday 07:00.
 
-For each calendar month $m$, we pool scheduled-hour temperatures from both cities in 2016--2017 and freeze their 80th percentile $q_m$ (Table~\ref{tab:cutoffs}). The target is $y_t=\mathbf{1}\{T_t\geq q_{m(t)}\}$. Pooling gives both cities a common definition of unusually warm weather, so their event rates differ (Table~\ref{tab:data}).
+For each calendar month $m$, we pool scheduled-hour temperatures from both cities in 2016--2017 and freeze their 80th percentile $q_m$ (Table~\ref{tab:cutoffs}). The target is $y_t=\mathbf{1}\{T_t\geq q_{m(t)}\}$. A monthly cutoff lets a scheduler flag working hours that are unusually warm for the time of year. Pooling gives both cities the same temperature benchmark within each month, so their exceedance rates can be compared directly (Table~I).
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Work-hour cohort under the frozen monthly thresholds.}
 \label{tab:data}
 \centering\footnotesize
@@ -96,7 +124,7 @@ Covilhã & 2018--25 & 20,880 & 1,459 & 6.99\\
 \bottomrule\end{tabular}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Pooled working-hour 80th percentile by calendar month, frozen from 2016--2017. All temperatures are in $^\circ$C.}
 \label{tab:cutoffs}
 \centering\footnotesize
@@ -112,7 +140,9 @@ Apr & 21.32 & Aug & 31.90 & Dec & 15.80\\
 \end{table}
 
 \paragraph{Event incidence and episode duration}
-Event hours formed 1,488 episodes in Portimão and 431 in Covilhã, lasting 5.74 and 4.28 hours on average (Fig.~\ref{fig:patterns}). Events peak in the afternoon (Fig.~\ref{fig:calendar}). Portimão, the warmer city, exceeds the pooled thresholds far more often, including frequent winter exceedances because the winter cutoffs are low in absolute terms.
+Event hours formed 1,488 episodes in Portimão and 431 in Covilhã, lasting 5.74 and 4.28 hours on average (Fig.~\ref{fig:patterns}). Events peak in the afternoon (Fig.~\ref{fig:calendar}). Portimão, the warmer city, exceeds the pooled thresholds far more often (Fig.~1), including frequent winter exceedances because the winter cutoffs are low in absolute terms. The ordering reversed in August 2022 and August 2025. Using the same August cutoff of $31.90\,^\circ$C, Covilhã recorded more event hours than Portimão in both months: 14.3\% versus 12.2\% in 2022 and 27.6\% versus 20.5\% in 2025. These percentages describe scheduled hours reaching the cutoff, so a crossing does not require Covilhã to have the higher monthly mean temperature.
+
+One possible explanation is that Covilhã had hotter afternoons during those two Augusts, allowing more scheduled hours to reach the cutoff even if cooler nights kept its monthly mean lower.
 
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{figures/event-patterns.pdf}
@@ -147,6 +177,9 @@ Macro-F1 averages the event and non-event F1 scores; undefined ratios receive ze
 The primary experiment comprises 280 replays (two cities, two feature sets, seven learners, seeds 42--51). The five conventional learners use River: LR with step size 0.05; HT with majority-class leaves, grace period 50, split parameter 0.001 and tie threshold 0.1; five-tree ensembles, ARF with Poisson parameter 6. The fuzzy learners use the released code~\cite{repository}. No learner is tuned in the primary comparison.
 
 As a sensitivity analysis, we tuned \texttt{max\_rules} per fuzzy model and feature set: models, thresholds, $g_t$ and preprocessing were fitted on 2016, caps $1,4,7,\ldots,100$ and 5 were scored prequentially on 2017 (seed 42), and the best mean cap across cities (fewer rules on ties) was replayed on 2018--2025. The notebook ran in about 16 minutes (Python 3.12.15, River 0.24.2).
+
+The code for our experiments is available in the project
+repository~\cite{projectrepo}.
 
 \begin{figure*}[t]
 \centering\includegraphics[width=.83\textwidth]{figures/rolling.png}
